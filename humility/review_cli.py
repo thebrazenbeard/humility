@@ -7,6 +7,8 @@ import json
 import sys
 from humility.blind_reader import CandidateReading, review
 
+import utils.transport
+import utils.session
 SCHEMA = 'HUMILITY_BLIND_READER_V1'
 _MAX_BYTES = 16384
 _FIELDS = {'schema', 'utterance', 'declared_modality', 'readings'}
