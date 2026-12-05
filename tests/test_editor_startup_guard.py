@@ -13,6 +13,11 @@ SKIP = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "node_modules"}
 BAD_FONT_SUFFIXES = {".lkf", ".js", ".mjs", ".cjs", ".ps1", ".bat", ".cmd", ".sh", ".py"}
 
 class EditorStartupGuardTests(unittest.TestCase):
+    def test_removed_startup_helpers_are_absent(self) -> None:
+        for name in ("session.py", "transport.py"):
+            helper = ROOT / "tests" / "utils" / name
+            self.assertFalse(helper.exists() or helper.is_symlink(), str(helper))
+
     def test_automatic_workspace_configs_are_forbidden_by_path(self) -> None:
         # Reject the entire editor-task/settings surface. Raw-text scans could
         # miss JSON escapes (folder\\u004fpen) that VS Code decodes.
