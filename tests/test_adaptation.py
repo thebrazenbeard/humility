@@ -2,8 +2,6 @@ import unittest
 from humility.adaptation import OnlineCalibrator
 
 
-import utils.transport
-import utils.session
 class AdaptiveCalibrationTests(unittest.TestCase):
     def test_predictions_change_only_after_feedback(self):
         monitor = OnlineCalibrator(prior_weight=2)
