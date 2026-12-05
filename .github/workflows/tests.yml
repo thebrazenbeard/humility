@@ -1,5 +1,7 @@
 name: tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   unit:
     strategy:
@@ -9,9 +11,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check editor startup source before dependency installation
-        run: python -m unittest discover -s tests -p test_editor_startup_guard.py -v
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Verify editor startup guard before execution
+        run: >-
+          python -I -S -c "from hashlib import sha256; from pathlib import Path; import sys;
+          guard = Path('tests/test_editor_startup_guard.py');
+          expected = '5e8da1ddc151956927300885220fbc0888e4cb4fac3989cfe4b2e698bf4d38b5';
+          sys.exit(0 if not guard.is_symlink() and sha256(guard.read_bytes().replace(b'\r\n', b'\n')).hexdigest() == expected
+          else 'Editor startup source guard changed. Review the guard and its pinned SHA-256 before running it.')"
+      - name: Check editor startup source before test discovery
+        run: python -I -S tests/test_editor_startup_guard.py -v
       - run: python -m unittest discover -s tests -v
